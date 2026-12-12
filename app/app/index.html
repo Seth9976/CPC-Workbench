@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPC Workbench — Amstrad CPC emulator</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/editorwindow.css">
+<link rel="stylesheet" href="css/debugger.css">
+<link rel="stylesheet" href="css/keyboard.css">
+<!-- Matomo. Web only: the desktop app ships this page too (served from app://) and sends nothing;
+     neither does the dev site (cpcworkbench-dev), so its visits stay out of the stats. -->
+<script>
+if ((location.protocol === 'http:' || location.protocol === 'https:') && !/^cpcworkbench-dev\./.test(location.hostname)) {
+  var _paq = window._paq = window._paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="//stats.gradew.net/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '16']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+  })();
+}
+</script>
+<!-- End Matomo Code -->
+</head>
+<body>
+<!-- The dev site (cpcworkbench-dev) only: same files as production (and the desktop app), so it's switched on by hostname. Styles in css/style.css. -->
+<div id="dev-banner" hidden><span class="dev-tag">DEV</span> Development site: may be broken or unfinished. Stable version: <a href="https://cpcworkbench.gradew.net/emulator/">cpcworkbench.gradew.net</a><span class="dev-cursor" aria-hidden="true"></span></div>
+<script>if (/^cpcworkbench-dev\./.test(location.hostname)) document.getElementById('dev-banner').hidden = false;</script>
+<header id="menu-bar">
+  <div class="brand"><a id="brand-link" href="/" title="CPC Workbench website">CPC Workbench</a> <span class="version">v1.10</span></div>
+
+  <div class="menu" data-menu="machine">
+    <button class="menu-btn" type="button">Machine</button>
+    <div class="menu-panel">
+      <div class="submenu" data-submenu="type">
+        <button class="submenu-label" type="button">Type: <span id="machine-label">CPC 6128</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-model="cpc464">Amstrad CPC 464</button>
+          <button type="button" data-model="cpc664">Amstrad CPC 664</button>
+          <button type="button" data-model="cpc6128">Amstrad CPC 6128</button>
+          <button type="button" data-model="cpc464plus">Amstrad CPC 464 Plus</button>
+          <button type="button" data-model="cpc6128plus">Amstrad CPC 6128 Plus</button>
+          <button type="button" data-model="gx4000">Amstrad GX4000</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="keyboard">
+        <button class="submenu-label" type="button">Keyboard: <span id="keyboard-label">By Position</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-key-mapping="position" title="Each PC key is the CPC key in the same place. Best for games.">By Position (games)</button>
+          <button type="button" data-key-mapping="character" title="Each PC key types the character printed on it, whatever the PC and CPC layouts. Best for typing.">By Character (typing)</button>
+          <button type="button" id="keyboard-layout-note" disabled title="Read from the OS ROM or Plus cartridge">CPC layout: English</button>
+          <button type="button" id="keyboard-paste" title="Types the clipboard's text on the CPC keyboard (Esc stops it)">Paste Text</button>
+          <button type="button" id="keyboard-show" title="The CPC keyboard on screen: see which keys are down, click to press">Show Keyboard&hellip;</button>
+          <button type="button" id="keyboard-remap" title="Choose which PC key presses each CPC key or joystick control (By Position)">Remap Keys&hellip;</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="monitor">
+        <button class="submenu-label" type="button">Monitor: <span id="monitor-label">Colour</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-monitor="colour">Colour (CTM644)</button>
+          <button type="button" data-monitor="green">Green (GT65)</button>
+          <button type="button" data-monitor="grey">Grey</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="screen">
+        <button class="submenu-label" type="button">Screen: <span id="scaling-label">Fit</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-scaling="fit" title="As large as the window allows; every CPC pixel the same size, edges softened by one screen pixel">Scaling: Fit (largest)</button>
+          <button type="button" data-scaling="integer" title="Whole multiples only: perfectly sharp, but often much smaller">Scaling: Integer (sharpest)</button>
+          <button type="button" data-filter="none" title="The sharp picture, square pixels">Filter: None</button>
+          <button type="button" data-filter="scanlines" title="The dark gaps between the monitor's lines">Filter: Scanlines</button>
+          <button type="button" data-filter="crt" title="The CTM644 colour monitor: bright lines swell, a faint RGB mask and glow">Filter: CRT (CTM644)</button>
+          <button type="button" data-filter="tv" title="A TV over RF or composite, as a GX4000 was usually plugged in: colours bleed sideways">Filter: TV (RF)</button>
+          <button type="button" id="persistence-toggle" title="Light fades over a few frames, as on the monitor's phosphor (most visible on the GT65 green screen)">Phosphor Persistence: Off</button>
+          <button type="button" id="screen-only-toggle" title="Hide the menu and status bars; point at the top edge to get the menu back">Screen Only: Off</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="sound">
+        <button class="submenu-label" type="button">Sound: <span id="sound-label">Mono</span></button>
+        <div class="submenu-panel">
+          <button type="button" id="sound-mute-toggle" title="Silence the CPC and the drive sounds (recordings keep them)">Mute</button>
+          <button type="button" data-sound="mono" title="The internal speaker: all three channels mixed">Mono (speaker)</button>
+          <button type="button" data-sound="stereo" title="The stereo jack: channel A left, B both sides, C right">Stereo (jack)</button>
+          <button type="button" id="disk-sounds-toggle" title="The disk drive's motor hum, head steps and head load">Disk Drive Sounds: Off</button>
+          <label class="menu-slider" title="How loud the disk drive sounds are, next to the CPC's own sound">
+            <span>Drive Volume</span>
+            <input type="range" id="disk-volume" min="0" max="200" step="5" value="100">
+            <span id="disk-volume-label" class="menu-slider-value">100%</span>
+          </label>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="memory">
+        <button class="submenu-label" type="button">Memory: <span id="memory-label">128K</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-ram-kb="0" title="As the model came: 64K on a 464, 128K on a 6128">Standard</button>
+          <button type="button" data-ram-kb="128" title="464 with a 64K expansion: like a 6128">128K (464 + 64K)</button>
+          <button type="button" data-ram-kb="320" title="A 256K expansion (Dk'tronics style)">320K</button>
+          <button type="button" data-ram-kb="576" title="A 512K expansion (Dk'tronics style)">576K</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="crtc" id="crtc-submenu">
+        <button class="submenu-label" type="button">CRTC: <span id="crtc-label">Type 1</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-crtc-type="0" title="Hitachi HD6845S / UMC UM6845: VSYNC width from R3, R12/R13 readable">Type 0 (HD6845S)</button>
+          <button type="button" data-crtc-type="1" title="UMC UM6845R: most 6128s; status register at &amp;BExx">Type 1 (UM6845R)</button>
+          <button type="button" data-crtc-type="2" title="Motorola MC6845: fixed 16-line VSYNC">Type 2 (MC6845)</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="jumpers" id="jumpers-submenu">
+        <button class="submenu-label" type="button">Jumpers: <span id="jumpers-label">50 Hz, Amstrad</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-refresh="50" title="Link LK4: PAL/SECAM countries">Refresh: 50 Hz</button>
+          <button type="button" data-refresh="60" title="Link LK4: NTSC countries (the firmware sets up a 262-line frame)">Refresh: 60 Hz</button>
+          <button type="button" data-maker="0">Name: Isp</button>
+          <button type="button" data-maker="1">Name: Triumph</button>
+          <button type="button" data-maker="2">Name: Saisho</button>
+          <button type="button" data-maker="3">Name: Solavox</button>
+          <button type="button" data-maker="4">Name: Awa</button>
+          <button type="button" data-maker="5">Name: Schneider</button>
+          <button type="button" data-maker="6">Name: Orion</button>
+          <button type="button" data-maker="7">Name: Amstrad</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="joystick">
+        <button class="submenu-label" type="button">Joystick: <span id="joystick-label">Gamepad only</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-joystick="off" title="The first gamepad drives joystick 0, a second one joystick 1">Gamepad only</button>
+          <button type="button" data-joystick="keys" title="Arrow keys move, Z and X (by position) are fire 1 and 2; the first gamepad is joystick 0 too, a second one joystick 1">Gamepad + arrow keys, Z/X fire</button>
+          <button type="button" data-joystick="keys2" title="Two players: arrow keys and Z/X are joystick 0, the gamepad joystick 1">Arrow keys joystick 0, gamepad joystick 1</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="multiface" id="multiface-submenu">
+        <button class="submenu-label" type="button">Multiface II: <span id="multiface-label">Off</span></button>
+        <div class="submenu-panel">
+          <button type="button" id="multiface-toggle" title="Plug the Multiface II into the expansion port (needs its ROM)">Plugged In: Off</button>
+          <label class="menu-file" title="The Multiface II's own 8K ROM (kept in this browser)">Load Multiface ROM&hellip;
+            <input type="file" id="multiface-rom-input" accept=".rom,.bin">
+          </label>
+          <button type="button" id="multiface-stop" title="Freeze the program and open the Multiface menu">Stop Button</button>
+        </div>
+      </div>
+      <button type="button" id="lightpen-toggle" title="Hold the mouse button on the screen: a light pen there (it fires on bright pixels)">Light Pen (mouse): Off</button>
+      <button type="button" id="amxmouse-toggle" title="The PC mouse as an AMX mouse on the joystick port (AMX Art, Stop Press, SymbOS): click the screen to use it, Esc gives it back">AMX Mouse: Off</button>
+      <div class="submenu" data-submenu="snapshot">
+        <button class="submenu-label" type="button">Snapshot</button>
+        <div class="submenu-panel">
+          <label class="menu-file">Load Snapshot&hellip;
+            <input type="file" id="snapshot-input" accept=".sna,.zip">
+          </label>
+          <button type="button" id="snapshot-save">Save Snapshot&hellip;</button>
+          <button type="button" id="snapshot-slots" title="10 saved states with a picture each, kept in this browser">State Slots&hellip;</button>
+          <button type="button" id="snapshot-quicksave" title="Save the machine's state in slot 1 of State Slots, kept in this browser">Quick Save</button>
+          <button type="button" id="snapshot-quickload" title="Load slot 1 of State Slots" disabled>Quick Load</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="roms" id="roms-submenu">
+        <button class="submenu-label" type="button">System ROMs</button>
+        <div class="submenu-panel" id="rom-panel">
+          <!-- populated dynamically per selected model -->
+        </div>
+      </div>
+      <button type="button" id="romboard-open">Upper ROMs&hellip;<span id="romboard-label"></span></button>
+      <div class="submenu" data-submenu="cartridge" id="cartridge-submenu">
+        <button class="submenu-label" type="button">Cartridge</button>
+        <div class="submenu-panel" id="cartridge-panel">
+          <!-- populated dynamically; empty unless the selected model has a cartridge slot (the Plus models and the GX4000) -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="power">
+    <button class="menu-btn" type="button">Power</button>
+    <div class="menu-panel">
+      <button type="button" id="btn-reset">Reset</button>
+      <button type="button" id="btn-power">Power Cycle</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="disk">
+    <button class="menu-btn" type="button">Disk</button>
+    <div class="menu-panel">
+      <button type="button" id="disk-run" title="Reset and run the program on the disk in drive A">Run Disk</button>
+      <div class="submenu" data-submenu="drive-a">
+        <button class="submenu-label" type="button">Drive A: <span data-disk-label="0">empty</span></button>
+        <div class="submenu-panel">
+          <label class="menu-file">Insert Disk&hellip;
+            <input type="file" data-disk-input="0" accept=".dsk,.zip">
+          </label>
+          <button type="button" data-disk-blank="0" data-format="data" title="AMSDOS data format: 178K free">New Blank Disk (Data)</button>
+          <button type="button" data-disk-blank="0" data-format="system" title="System/Vendor format: two reserved tracks, 169K free">New Blank Disk (System)</button>
+          <button type="button" data-disk-blank="0" data-format="unformatted" title="For the CPC's own format programs">New Unformatted Disk</button>
+          <button type="button" data-disk-eject="0">Eject</button>
+          <button type="button" data-disk-files="0" title="Import, export, rename and delete files on this disk">Files&hellip;</button>
+          <button type="button" data-disk-sectors="0" title="View and edit this disk's sectors in hex">Sectors&hellip;</button>
+          <button type="button" data-disk-save="0" title="Write the disk back to the file it came from">Save Disk</button>
+          <button type="button" data-disk-saveas="0">Save Disk As&hellip;</button>
+          <button type="button" data-disk-protect="0" title="The disk's write-protect tab">Write Protect: Off</button>
+        </div>
+      </div>
+      <div class="submenu" data-submenu="drive-b">
+        <button class="submenu-label" type="button">Drive B: <span data-disk-label="1">empty</span></button>
+        <div class="submenu-panel">
+          <label class="menu-file">Insert Disk&hellip;
+            <input type="file" data-disk-input="1" accept=".dsk,.zip">
+          </label>
+          <button type="button" data-disk-blank="1" data-format="data" title="AMSDOS data format: 178K free">New Blank Disk (Data)</button>
+          <button type="button" data-disk-blank="1" data-format="system" title="System/Vendor format: two reserved tracks, 169K free">New Blank Disk (System)</button>
+          <button type="button" data-disk-blank="1" data-format="unformatted" title="For the CPC's own format programs">New Unformatted Disk</button>
+          <button type="button" data-disk-eject="1">Eject</button>
+          <button type="button" data-disk-files="1" title="Import, export, rename and delete files on this disk">Files&hellip;</button>
+          <button type="button" data-disk-sectors="1" title="View and edit this disk's sectors in hex">Sectors&hellip;</button>
+          <button type="button" data-disk-save="1" title="Write the disk back to the file it came from">Save Disk</button>
+          <button type="button" data-disk-saveas="1">Save Disk As&hellip;</button>
+          <button type="button" data-disk-protect="1" title="The disk's write-protect tab">Write Protect: Off</button>
+        </div>
+      </div>
+      <button type="button" id="disk-fast" title="Run at full speed while the drive is loading; the drive's timing stays real">Fast Disk Loading: Off</button>
+      <button type="button" id="disk-remember" title="Keep the disks in drives A and B, with their changes, in this browser for the next visit">Remember Disks: On</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="tape">
+    <button class="menu-btn" type="button">Tape</button>
+    <div class="menu-panel">
+      <label class="menu-file">Insert Tape&hellip;
+        <input type="file" id="tape-input" accept=".cdt,.tzx,.csw,.wav,.zip">
+      </label>
+      <button type="button" id="tape-play" disabled>Stop</button>
+      <button type="button" id="tape-rewind" disabled>Rewind</button>
+      <button type="button" id="tape-eject" disabled>Eject</button>
+      <button type="button" id="tape-save-recording" disabled title="What the CPC wrote to tape (SAVE with |TAPE, or on a 464), as a .cdt">Save Recording As&hellip;</button>
+      <button type="button" id="tape-clear-recording" disabled>Clear Recording</button>
+      <button type="button" id="tape-fast" title="Run at full speed while the tape is moving">Fast Loading: On</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="debug">
+    <button class="menu-btn" type="button">Debug</button>
+    <div class="menu-panel">
+      <button type="button" id="btn-pause">Pause</button>
+      <button type="button" id="btn-frame-advance" title="Pauses, then runs one frame (1/50 s) per click">Frame Advance</button>
+      <div class="submenu" data-submenu="speed">
+        <button class="submenu-label" type="button">Speed: <span id="speed-label">100%</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-speed="10">10%</button>
+          <button type="button" data-speed="25">25%</button>
+          <button type="button" data-speed="50">50%</button>
+          <button type="button" data-speed="100">100% (normal)</button>
+          <button type="button" data-speed="200">200%</button>
+          <button type="button" data-speed="400">400%</button>
+          <button type="button" id="speed-custom" title="Any speed from 1 to 400%">Custom&hellip;</button>
+        </div>
+      </div>
+      <!-- Hidden for now; main.js still wires it if it comes back.
+      <button type="button" id="btn-warp">Warp Speed</button> -->
+      <button type="button" id="btn-debugger" title="Breakpoints, stepping, registers and memory">Debugger&hellip;</button>
+      <button type="button" id="tool-profiler" title="Where the time goes, and which memory is read and written: a 64K heat map">Profiler&hellip;</button>
+      <button type="button" id="tool-memsearch" title="Find where a program keeps a value (lives, energy, a timer) or some text: narrow it down by how it changes">Memory Search&hellip;</button>
+      <button type="button" id="frame-timing-toggle" title="Next to FPS in the status bar: dropped frames, lost time, refresh rate and the time each frame takes (for reporting stutter)">Frame Timing: Off</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="code">
+    <button class="menu-btn" type="button">Code</button>
+    <div class="menu-panel">
+      <button type="button" id="tool-assembler">Assembler&hellip;</button>
+      <button type="button" id="tool-basic">BASIC Editor&hellip;</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="graphics">
+    <button class="menu-btn" type="button">Graphics</button>
+    <div class="menu-panel">
+      <button type="button" id="tool-swsprites" title="Software sprites for every model: draw in mode 0/1/2 with masks, animation frames and pre-shifted copies; export as DEFB, DATA, binary or PNG, with a ready-made drawing routine">Sprite Editor&hellip;</button>
+      <button type="button" id="tool-sprites" title="The CPC Plus's 16 hardware sprites, live">Plus Sprites&hellip;</button>
+      <button type="button" id="tool-font" title="The 8&times;8 character set, live: what SYMBOL redefines; export as SYMBOL lines, DEFB, binary or PNG">Font Editor&hellip;</button>
+      <button type="button" id="tool-palette" title="The colours on screen: the Plus's 4096-colour palette, or the 27 colours of the other models">Palette Editor&hellip;</button>
+      <button type="button" id="tool-screenconv" title="A picture to a CPC screen (mode 0/1/2, overscan, Plus colours, dithering), shown on the CPC or saved onto the disk; or the CPC's screen to .SCR + palette">Screen Converter&hellip;</button>
+    </div>
+  </div>
+
+  <div class="menu" data-menu="tools">
+    <button class="menu-btn" type="button">Tools</button>
+    <div class="menu-panel">
+      <button type="button" id="tool-diskfiles" title="Import and export files on the disk in drive A or B">Disk Files&hellip;</button>
+      <button type="button" id="tool-sectors" title="View and edit any sector of the disk in drive A or B, in hex">Sector Editor&hellip;</button>
+      <button type="button" id="tool-printer">Printer&hellip;</button>
+      <button type="button" id="tool-cartbuilder" title="A .cpr cartridge for the Plus and GX4000: a program with a boot loader, a disk game on the firmware, or a ROM image; run it or download it">Cartridge Builder&hellip;</button>
+      <button type="button" id="tool-screenshot">Save Screenshot</button>
+      <div class="submenu" data-submenu="video-format">
+        <button class="submenu-label" type="button" title="The file Record Video saves">Video Format: <span id="video-format-label">WebM</span></button>
+        <div class="submenu-panel">
+          <button type="button" data-video-format="webm" title="VP9 and Opus: Chrome, Edge, Firefox, VLC">WebM (VP9 + Opus)</button>
+          <button type="button" data-video-format="mp4" title="H.264 and AAC: also QuickTime, iPhone and iPad, and most upload sites. A browser that can't encode H.264 records WebM">MP4 (H.264 + AAC)</button>
+        </div>
+      </div>
+      <button type="button" id="tool-record-video" title="Record the picture and sound to a video file (Video Format: WebM or MP4)">Record Video</button>
+      <button type="button" id="tool-record-sound" title="Record the sound to a WAV file">Record Sound</button>
+      <button type="button" id="tool-record-music" title="Record the sound chip's registers, 50 times a second, to a .YM file for YM players and trackers">Record Music (.YM)</button>
+    </div>
+  </div>
+
+  <!-- Icons for the menu items used most (js/ui/quickbar.js). -->
+  <div id="quick-bar" role="toolbar" aria-label="Quick bar"></div>
+</header>
+
+<div id="menu-reveal"></div>
+<div id="rom-banner" class="banner" hidden></div>
+<div id="error-banner" class="banner banner-error" hidden></div>
+
+<main id="screen-wrapper">
+  <canvas id="screen" width="768" height="272"></canvas>
+</main>
+
+<!-- Desktop app only: a newer version is on the website (js/ui/updatetoast.js).
+     The anchor has no height, so the toast sits over the bottom of the screen
+     area without moving the layout. -->
+<div id="update-toast-anchor">
+  <div id="update-toast" class="toast" role="status" hidden>
+    <span id="update-toast-text"></span>
+    <a id="update-toast-link" href="#">Download</a>
+    <button type="button" id="update-toast-close" title="Close" aria-label="Close">&times;</button>
+  </div>
+</div>
+
+<footer id="status-bar">
+  <div id="status-bar-main">
+    <span id="status-model">Model: CPC 6128</span>
+    <span id="status-keyboard">Keyboard: English</span>
+    <span id="status-disk">Disk: none</span>
+    <span id="disk-activity" class="disk-led" title="Disk: idle"></span>
+    <span id="status-tape" hidden></span>
+    <button type="button" id="status-rec" class="rec-indicator" title="Recording: click to stop" hidden></button>
+    <span id="status-speed" title="Debug &gt; Speed (the sound plays only at 100%)" hidden></span>
+    <span id="status-fps" title="Click to show or hide the frame timing (Debug &gt; Frame Timing)">FPS: --</span>
+    <span id="status-pacing" hidden title="Dropped: frames run but never shown&#10;Lost: emulated time lost to pauses over 160 ms&#10;Gap: longest gap between two screen refreshes&#10;(since start-up, after its first 2 seconds, at 100% speed, while this window has the focus)&#10;&#10;Over the last second:&#10;Refresh: screen refreshes per second&#10;Core: time to emulate one frame&#10;Draw: time to put one frame on screen&#10;Busy: average/longest time spent on one refresh&#10;&#10;Refresh under 50 with a small Busy: the display is the limit.&#10;Busy close to or over 1000/Refresh ms: the computer is too slow.&#10;Draw counts only handing the frame over: the browser&#39;s own painting after it isn&#39;t included.">Dropped: 0 · Lost: 0 ms · Gap: -- ms</span>
+  </div>
+  <!-- Debug rows (CPU/IO/CRTC, GA, SEG) disabled for now (see js/main.js).
+  <div id="status-bar-debug">
+    <span id="status-cpu">CPU: running</span>
+    <span id="status-io">IO: --</span>
+    <span id="status-crtc">CRTC: --</span>
+  </div>
+  <div id="status-bar-debug2">
+    <span id="status-gatearray">GA: --</span>
+  </div>
+  <div id="status-bar-debug3">
+    <span id="status-segments">SEG: --</span>
+  </div>
+  -->
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

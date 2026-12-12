@@ -1,0 +1,14 @@
+{
+  "name": "cpc-workbench",
+  "productName": "CPC Workbench",
+  "version": "1.10.0",
+  "description": "Amstrad CPC emulator (464, 664, 6128, Plus, GX4000)",
+  "homepage": "https://cpcworkbench.gradew.net/",
+  "author": {
+    "name": "gradew",
+    "email": "contact@gradew.net"
+  },
+  "private": true,
+  "main": "main.js",
+  "desktopName": "cpc-workbench.desktop"
+}

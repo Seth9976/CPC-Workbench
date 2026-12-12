@@ -1,0 +1,9 @@
+{
+  "cpc464":      { "os": "OS464.ROM",  "basic": "BASIC1-0.ROM", "amsdos": "AMSDOS.ROM" },
+  "cpc664":      { "os": "OS664.ROM",  "basic": "BASIC664.ROM", "amsdos": "AMSDOS.ROM" },
+  "cpc6128":     { "os": "OS6128.ROM", "basic": "BASIC1-1.ROM", "amsdos": "AMSDOS.ROM" },
+  "cpc6128plus": { "amsdos": "AMSDOS.ROM" },
+  "cpc464plus":  { "amsdos": "AMSDOS.ROM" },
+  "cartridge": "CPC_PLUS.CPR",
+  "multiface": "multface.rom"
+}
